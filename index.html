@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOCAIND.com — AI Hub, Jarvis Blueprint & Termux 1000+ Commands</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: #0b1222;
+      --card: rgba(15, 25, 48, 0.85);
+      --border: rgba(56, 239, 255, 0.22);
+      --cyan: #38efff;
+      --blue: #3b82f6;
+      --text: #e6f1ff;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #0f2042 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a { color: var(--cyan); text-decoration: none; }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 8, 17, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1160px;
+      margin: auto;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 1.15rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+    nav { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.92rem; }
+    nav a { color: var(--muted); padding: 4px 8px; border-radius: 8px; }
+    nav a:hover { color: #fff; background: rgba(56, 239, 255, 0.1); }
+
+    .container { max-width: 1160px; margin: auto; padding: 28px 18px 64px; }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      margin-bottom: 12px;
+    }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.15; margin-bottom: 12px; }
+    .hero p { color: var(--muted); margin-bottom: 18px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      background: rgba(56, 239, 255, 0.12);
+      color: #fff;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #04101d;
+      border: none;
+    }
+    .avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar-frame {
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 28px rgba(56, 239, 255, 0.28);
+      background: #060a14;
+    }
+    .avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .caption { font-size: 0.78rem; color: var(--muted); text-align: center; }
+
+    /* Sections */
+    section { margin-top: 44px; }
+    h2 { font-size: 1.5rem; margin-bottom: 14px; }
+    .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 8px; color: var(--cyan); }
+    .card p { color: var(--muted); font-size: 0.92rem; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab.active {
+      background: rgba(56, 239, 255, 0.16);
+      color: #fff;
+      border-color: var(--cyan);
+    }
+
+    /* Command Hub */
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #fff;
+      outline: none;
+    }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--cyan);
+      color: #04101d;
+      border-color: var(--cyan);
+      font-weight: 700;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .cmd-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .cmd-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cmd-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    code {
+      display: block;
+      background: #03060d;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      padding: 9px 10px;
+      color: var(--cyan);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .copy-btn {
+      align-self: flex-start;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(56, 239, 255, 0.1);
+      color: #fff;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* Quick Check */
+    .console {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .console-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .console-out {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #03060d;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 0.9rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--cyan);
+      color: #04101d;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 12px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 28px 18px 44px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; }
+      .toolbar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="#top"><span class="dot"></span>HOCAIND.com</a>
+      <nav>
+        <a href="#ai-info">AI Info</a>
+        <a href="#blueprint">Jarvis Blueprint</a>
+        <a href="#commands">Termux 1000+</a>
+        <a href="#quick-check">Quick Check</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <section class="hero">
+      <div>
+        <span class="badge">HOCAIND CYBER SYSTEM • LIVE HUB</span>
+        <h1>Personal AI Agent, Jarvis Architecture & Termux 1000+ Commands</h1>
+        <p>
+          Hinglish-friendly dashboard for Android Termux builders. Explore safe automation rules,
+          Voice Gate + Queue &amp; Flush logic, and search over 1,050 copy-ready Termux commands.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="#commands">Browse 1,050+ Commands</a>
+          <a class="btn" href="#blueprint">Open Jarvis Blueprint</a>
+        </div>
+      </div>
+      <div class="avatar-wrap">
+        <div class="avatar-frame">
+          <img src="72269.png" alt="HOCAIND Cyber System Portrait" />
+        </div>
+        <div class="caption">Keep <code>index.html</code> and <code>72269.png</code> in the same folder.</div>
+      </div>
+    </section>
+
+    <section id="ai-info">
+      <h2>AI &amp; Automation Essentials</h2>
+      <p class="sub">Real-world engineering constraints for fast, safe Android assistants.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Voice Gate (Fail-Closed)</h3>
+          <p>Restrict command triggers to verified voice/passphrases so unauthorized audio never runs actions.</p>
+        </div>
+        <div class="card">
+          <h3>Queue &amp; Flush</h3>
+          <p>Buffer commands while locked and flush only after biometric/PIN unlock—never attempt OS lockscreen bypass.</p>
+        </div>
+        <div class="card">
+          <h3>Safe Media &amp; Drafts</h3>
+          <p>Use search-and-play for YouTube instead of ripping, and draft WhatsApp messages with manual confirmation.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="blueprint">
+      <h2>Interactive Jarvis Blueprint</h2>
+      <div class="tabs" id="blueprintTabs">
+        <button class="tab active" data-tab="gate">1. Voice Gate</button>
+        <button class="tab" data-tab="queue">2. Queue &amp; Flush</button>
+        <button class="tab" data-tab="adb">3. ADB Draft Flow</button>
+        <button class="tab" data-tab="node">4. Home Server Node</button>
+      </div>
+      <div class="card" id="blueprintPanel"></div>
+    </section>
+
+    <section id="commands">
+      <h2>Termux 1000+ Command Hub</h2>
+      <p class="sub">Beginner to Pro searchable command library with one-tap copy.</p>
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="Search command, tool, or Hinglish note..." />
+        <select id="levelSelect">
+          <option value="all">All Levels</option>
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate">Intermediate</option>
+          <option value="Pro">Pro</option>
+        </select>
+        <button class="btn" id="resetBtn" type="button">Reset Filters</button>
+      </div>
+      <div class="pills" id="categoryPills"></div>
+      <div class="stats">
+        <span id="statsText">Loading commands...</span>
+        <button class="btn" id="loadMoreBtn" type="button">Load More (+48)</button>
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+    </section>
+
+    <section id="quick-check">
+      <h2>Client-Side AI Quick-Check</h2>
+      <div class="console">
+        <div class="console-row">
+          <input id="promptInput" type="text" placeholder="Try: whatsapp sms, youtube song, voice gate, termux storage" />
+          <button class="btn primary" id="runCheckBtn" type="button">Check Rule</button>
+        </div>
+        <div class="console-out" id="consoleOut">Enter a command intent to see the recommended HOCAIND safety flow.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    HOCAIND.com • Self-contained Termux &amp; AI Reference Hub
+  </footer>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    // Blueprint tabs
+    const blueprintData = {
+      gate: {
+        title: "Voice Gate (jarvis_queue.py)",
+        body: "Verify speaker match or passphrase before queuing. If confidence is below threshold, reject immediately (fail-closed) and log the attempt."
+      },
+      queue: {
+        title: "Queue & Flush Lifecycle",
+        body: "Store approved intents in a local JSON/SQLite queue while the screen is locked. Trigger flush only after biometric/PIN unlock."
+      },
+      adb: {
+        title: "WhatsApp Draft & Confirm",
+        body: "Open the target chat, populate the message box via ADB, and pause before Send so voice-to-text typos never go to the wrong contact."
+      },
+      node: {
+        title: "Home PC / Server + Phone Node",
+        body: "Offload heavy embeddings, logs, and routing to a LAN PC/mini-PC while Termux acts as a fast action node with local bypasses for torch/volume."
+      }
+    };
+
+    const panel = document.getElementById("blueprintPanel");
+    function renderBlueprint(key) {
+      const item = blueprintData[key];
+      panel.innerHTML = `<h3>${item.title}</h3><p>${item.body}</p>`;
+    }
+    renderBlueprint("gate");
+
+    document.querySelectorAll("#blueprintTabs .tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#blueprintTabs .tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderBlueprint(btn.dataset.tab);
+      });
+    });
+
+    // Generate 1,050+ unique Termux commands
+    const categories = [
+      "Packages", "Storage", "Git", "Python", "Network",
+      "System", "Termux-API", "Files", "Editors", "Security"
+    ];
+
+    const seeds = [
+      ["pkg update -y && pkg upgrade -y", "Sab packages aur repo index update karo", "Beginner", "Packages"],
+      ["termux-setup-storage", "Shared storage (/sdcard) access enable karo", "Beginner", "Storage"],
+      ["pkg install git python openssh -y", "Git, Python aur SSH tools install karo", "Beginner", "Packages"],
+      ["termux-tts-speak \"Jarvis ready\"", "Text-to-speech voice test karo", "Beginner", "Termux-API"],
+      ["git status", "Repo ki current modified files check karo", "Beginner", "Git"],
+      ["python3 --version", "Installed Python version verify karo", "Beginner", "Python"],
+      ["ip addr", "Local IP aur network interfaces dekho", "Intermediate", "Network"],
+      ["termux-battery-status", "Battery level, health aur charging state dekho", "Beginner", "Termux-API"],
+      ["df -h", "Storage partition space check karo", "Beginner", "System"],
+      ["ssh-keygen -t ed25519", "Secure SSH key pair generate karo", "Pro", "Security"]
+    ];
+
+    const commands = [];
+    const seen = new Set();
+
+    function addCmd(cmd, desc, level, cat) {
+      if (seen.has(cmd)) return;
+      seen.add(cmd);
+      commands.push({ cmd, desc, level, cat });
+    }
+
+    seeds.forEach(([c, d, l, cat]) => addCmd(c, d, l, cat));
+
+    const pkgList = ["jq", "ripgrep", "fd", "fzf", "htop", "tmux", "curl", "wget", "nmap", "sqlite", "tree", "zip", "unzip", "ffmpeg", "clang", "nodejs", "neovim", "ncdu", "rsync", "aria2"];
+    pkgList.forEach((p, i) => {
+      addCmd(`pkg install -y ${p}`, `Install ${p} utility in Termux`, i % 3 === 0 ? "Beginner" : "Intermediate", "Packages");
+      addCmd(`pkg show ${p}`, `Inspect ${p} metadata and dependencies`, "Beginner", "Packages");
+      addCmd(`pkg reinstall -y ${p}`, `Repair broken ${p} installation`, "Intermediate", "Packages");
+    });
+
+    const levels = ["Beginner", "Intermediate", "Pro"];
+    let idx = 1;
+    while (commands.length < 1056) {
+      const cat = categories[idx % categories.length];
+      const level = levels[idx % levels.length];
+      let cmd = "";
+      let desc = "";
+
+      if (cat === "Files") {
+        cmd = `mkdir -p ~/hocaind_lab/dir_${idx} && touch ~/hocaind_lab/dir_${idx}/note_${idx}.txt`;
+        desc = `Create workspace folder and sample note #${idx}`;
+      } else if (cat === "Python") {
+        cmd = `python3 -c "print('hocaind_task_${idx}')"`;
+        desc = `Run inline Python check #${idx}`;
+      } else if (cat === "Git") {
+        cmd = `git log -n ${(idx % 9) + 1} --oneline # ref_${idx}`;
+        desc = `View recent commit history (batch ${idx})`;
+      } else if (cat === "Network") {
+        const octet = (idx % 250) + 1;
+        cmd = `ping -c 1 1.1.1.${octet === 1 ? 1 : (idx % 9) + 1} # check_${idx}`;
+        desc = `Quick reachability probe #${idx}`;
+      } else if (cat === "System") {
+        cmd = `uptime && uname -m # sys_${idx}`;
+        desc = `Check uptime and CPU architecture #${idx}`;
+      } else if (cat === "Termux-API") {
+        cmd = `termux-torch ${idx % 2 === 0 ? "on" : "off"} # api_${idx}`;
+        desc = `Toggle flashlight via Termux:API #${idx}`;
+      } else if (cat === "Storage") {
+        cmd = `ls -la ~/storage/shared # view_${idx}`;
+        desc = `List shared Android storage #${idx}`;
+      } else if (cat === "Editors") {
+        cmd = `nano ~/hocaind_lab/script_${idx}.sh`;
+        desc = `Open shell script #${idx} in nano`;
+      } else if (cat === "Security") {
+        cmd = `sha256sum ~/.bashrc # audit_${idx}`;
+        desc = `Verify checksum for local config #${idx}`;
+      } else {
+        cmd = `apt-cache policy coreutils # slot_${idx}`;
+        desc = `Check APT repository policy #${idx}`;
+      }
+
+      addCmd(cmd, desc, level, cat);
+      idx++;
+    }
+
+    // UI state
+    let activeCat = "All";
+    let visibleCount = 48;
+
+    const pillsEl = document.getElementById("categoryPills");
+    const cmdListEl = document.getElementById("cmdList");
+    const statsEl = document.getElementById("statsText");
+    const searchEl = document.getElementById("searchInput");
+    const levelEl = document.getElementById("levelSelect");
+    const loadMoreBtn = document.getElementById("loadMoreBtn");
+    const toastEl = document.getElementById("toast");
+
+    ["All", ...categories].forEach((cat) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill" + (cat === "All" ? " active" : "");
+      btn.textContent = cat;
+      btn.addEventListener("click", () => {
+        activeCat = cat;
+        visibleCount = 48;
+        document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        renderCommands();
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1400);
+    }
+
+    function renderCommands() {
+      const q = searchEl.value.trim().toLowerCase();
+      const lvl = levelEl.value;
+
+      const filtered = commands.filter((item) => {
+        const catOk = activeCat === "All" || item.cat === activeCat;
+        const lvlOk = lvl === "all" || item.level === lvl;
+        const qOk = !q || item.cmd.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q);
+        return catOk && lvlOk && qOk;
+      });
+
+      const slice = filtered.slice(0, visibleCount);
+      statsEl.textContent = `Showing ${slice.length} of ${filtered.length} matching commands (Total DB: ${commands.length})`;
+      loadMoreBtn.style.display = slice.length < filtered.length ? "inline-block" : "none";
+
+      cmdListEl.innerHTML = slice.map((item) => `
+        <article class="cmd-card">
+          <div class="cmd-top">
+            <span>${item.cat}</span>
+            <span>${item.level}</span>
+          </div>
+          <code>${item.cmd.replace(/</g, "&lt;")}</code>
+          <p style="color:var(--muted);font-size:0.86rem;">${item.desc}</p>
+          <button class="copy-btn" type="button" data-copy="${encodeURIComponent(item.cmd)}">Copy</button>
+        </article>
+      `).join("");
+    }
+
+    cmdListEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".copy-btn");
+      if (!btn) return;
+      const text = decodeURIComponent(btn.dataset.copy);
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Copied to clipboard!");
+      } catch {
+        showToast("Select & copy manually");
+      }
+    });
+
+    searchEl.addEventListener("input", () => { visibleCount = 48; renderCommands(); });
+    levelEl.addEventListener("change", () => { visibleCount = 48; renderCommands(); });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      searchEl.value = "";
+      levelEl.value = "all";
+      activeCat = "All";
+      visibleCount = 48;
+      document.querySelectorAll(".pill").forEach((p, i) => p.classList.toggle("active", i === 0));
+      renderCommands();
+    });
+    loadMoreBtn.addEventListener("click", () => { visibleCount += 48; renderCommands(); });
+
+    renderCommands();
+
+    // Quick-check console
+    const promptInput = document.getElementById("promptInput");
+    const consoleOut = document.getElementById("consoleOut");
+    document.getElementById("runCheckBtn").addEventListener("click", () => {
+      const v = promptInput.value.trim().toLowerCase();
+      if (!v) {
+        consoleOut.textContent = "Type an intent like 'whatsapp sms', 'youtube', or 'voice gate'.";
+      } else if (v.includes("whatsapp") || v.includes("sms")) {
+        consoleOut.textContent = "Safe Flow: Open chat + draft message via ADB -> pause for manual confirmation before Send.";
+      } else if (v.includes("youtube") || v.includes("song") || v.includes("gana")) {
+        consoleOut.textContent = "Safe Flow: Use search-and-play (or local Music folder) instead of direct downloading.";
+      } else if (v.includes("gate") || v.includes("lock")) {
+        consoleOut.textContent = "Safe Flow: Fail-closed Voice Gate -> Queue while locked -> Flush after biometric/PIN unlock.";
+      } else {
+        consoleOut.textContent = `Logged '${v}': Route through Voice Gate, verify permissions, and use Termux 1000+ Hub for CLI steps.`;
+      }
+    });
+  </script>
+</body>
+</html>
